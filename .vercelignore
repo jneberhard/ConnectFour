@@ -1,0 +1,9 @@
+.git
+.trunk
+bin
+obj
+Components
+Properties
+*.cs
+*.csproj
+appsettings*.json
