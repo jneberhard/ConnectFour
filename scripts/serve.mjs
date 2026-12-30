@@ -13,7 +13,14 @@ const contentTypes = {
 };
 
 createServer(async (request, response) => {
-  const requestPath = new URL(request.url, `http://${request.headers.host}`).pathname;
+  // Parse with a trusted base: malformed or attacker-controlled Host headers can never throw here.
+  let requestPath;
+  try {
+    requestPath = new URL(request.url, "http://localhost").pathname;
+  } catch {
+    response.writeHead(400).end("Bad request");
+    return;
+  }
   const relativePath = requestPath === "/" ? "index.html" : requestPath.slice(1);
   let filePath = normalize(join(publicRoot, relativePath));
   const pathFromRoot = relative(publicRoot, filePath);
@@ -33,6 +40,6 @@ createServer(async (request, response) => {
     "Content-Type": contentTypes[extname(filePath)] || "application/octet-stream"
   });
   createReadStream(filePath).pipe(response);
-}).listen(port, () => {
+}).listen(port, "127.0.0.1", () => {
   console.log(`Connect Four is available at http://localhost:${port}`);
 });
